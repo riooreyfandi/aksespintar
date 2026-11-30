@@ -1,7 +1,7 @@
 generator client {
   provider      = "prisma-client-js"
-  // "native" untuk lokal/Docker, "rhel-openssl-3.0.x" untuk Netlify Functions (Amazon Linux 2023)
-  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+  // "native" untuk lokal/Docker, "rhel-openssl-3.0.x" & "debian-openssl-3.0.x" untuk Serverless Vercel
+  binaryTargets = ["native", "rhel-openssl-3.0.x", "debian-openssl-3.0.x"]
 }
 
 datasource db {
