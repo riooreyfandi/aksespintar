@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "cd aksespintar-backend && npm ci --include=dev --legacy-peer-deps && npx prisma migrate deploy && npx prisma generate && npm run build && cd ../aksespintar-frontend && npm ci --include=dev --legacy-peer-deps && npm run build",
+  "buildCommand": "cd aksespintar-backend && npm ci --include=dev --legacy-peer-deps && npx prisma generate && npm run build && cd ../aksespintar-frontend && npm ci --include=dev --legacy-peer-deps && npm run build",
   "outputDirectory": "aksespintar-frontend/dist",
   "functions": {
     "api/index.js": {
