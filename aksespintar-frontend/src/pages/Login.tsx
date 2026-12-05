@@ -28,9 +28,12 @@ export function Login() {
     } catch (err) {
       if (err instanceof ApiError && err.code === "EMAIL_NOT_VERIFIED") {
         setNeedsVerification(true);
+        setError("Email kamu belum diverifikasi. Cek kotak masukmu atau kirim ulang tautan verifikasi.");
+      } else {
+        const details = err instanceof ApiError ? err.details : undefined;
+        const msg = details?.map((d) => d.message).join(" ") ?? (err instanceof Error ? err.message : "Gagal masuk.");
+        setError(msg);
       }
-      const details = err instanceof ApiError ? err.details : undefined;
-      setError(details?.map((d) => d.message).join(" ") ?? (err instanceof Error ? err.message : "Gagal masuk."));
     } finally {
       setSubmitting(false);
     }

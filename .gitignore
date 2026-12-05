@@ -11,5 +11,12 @@ aksespintar-backend/netlify/functions/node_modules/
 aksespintar-backend/public/
 .netlify/
 
+# Hasil build Vercel Function (dibuat saat build oleh build command)
+api/_lib/
+api/node_modules/
+
 # Avatar uploads (file yang diunggah user, tidak di-commit ke git)
 aksespintar-backend/uploads/
+
+.vercel
+.env*

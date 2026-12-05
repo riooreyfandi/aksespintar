@@ -10,8 +10,11 @@
     "start": "node dist/server.js",
     "reset-password": "tsx prisma/reset.password.ts",
     "delete-user": "tsx prisma/delete.user.ts",
+    "resend-verify": "node scripts/resend-verification.js",
+    "check-users": "node scripts/check-unverified.js",
     "test": "vitest run --passWithNoTests",
-    "build:netlify": "npm run build && node scripts/build-netlify-function.mjs"
+    "build:netlify": "npm run build && node scripts/build-netlify-function.mjs",
+    "build:vercel": "npm run build && node scripts/build-vercel-function.mjs"
   },
   "keywords": [],
   "author": "",
@@ -37,6 +40,7 @@
     "@types/node": "^26.6.5",
     "@types/nodemailer": "^6.4.17",
     "esbuild": "^0.25.12",
+    "pg": "^8.23.1",
     "prisma": "^6.19.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",

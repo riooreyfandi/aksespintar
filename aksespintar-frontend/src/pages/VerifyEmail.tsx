@@ -53,7 +53,12 @@ export function VerifyEmail() {
           <p className="auth-subtitle" style={{ color: "var(--color-success, #16a34a)" }}>
             ✓ {message}
           </p>
-          <Link to="/masuk" className="btn btn-primary btn-block" style={{ marginTop: "1rem" }}>
+          <Link
+            to="/masuk"
+            state={{ info: "Email berhasil diverifikasi! Silakan masuk sekarang." }}
+            className="btn btn-primary btn-block"
+            style={{ marginTop: "1rem" }}
+          >
             Masuk sekarang
           </Link>
         </>

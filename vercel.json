@@ -1,24 +1,23 @@
 {
   "version": 2,
-  "buildCommand": "cd aksespintar-backend && npm ci --include=dev --legacy-peer-deps && npx prisma generate && npm run build && cd ../aksespintar-frontend && npm ci --include=dev --legacy-peer-deps && npm run build",
+  "buildCommand": "cd aksespintar-backend && npm ci --include=dev --legacy-peer-deps && npx prisma generate && npm run build && node scripts/build-vercel-function.mjs && cd ../aksespintar-frontend && npm ci --include=dev --legacy-peer-deps && npm run build",
   "outputDirectory": "aksespintar-frontend/dist",
   "functions": {
     "api/index.js": {
-      "includeFiles": "aksespintar-backend/node_modules/.prisma/client/**"
+      "includeFiles": "api/_lib/**,api/node_modules/**",
+      "memory": 512,
+      "maxDuration": 30
     }
   },
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/api",      "destination": "/api/index.js" },
+    { "source": "/(.*)",     "destination": "/index.html" }
+  ],
+  "headers": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/index.js"
-    },
-    {
-      "source": "/api",
-      "destination": "/api/index.js"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
   ]
 }

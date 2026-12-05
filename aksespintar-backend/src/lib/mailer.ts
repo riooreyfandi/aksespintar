@@ -2,12 +2,27 @@ import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import { env } from "../config/env";
 
-const FROM_ADDRESS = `"AksesPintar" <${env.SMTP_FROM || "noreply@aksespintar.id"}>`;
-const APP_URL =
-  process.env.APP_URL ||
-  (process.env.URL && !process.env.URL.includes("localhost") ? process.env.URL : null) ||
-  env.APP_URL ||
-  "http://localhost:5173";
+// SMTP_FROM boleh berisi full RFC 5322 address ("Nama <email>") atau hanya
+// alamat email. Jangan dibungkus lagi agar tidak jadi double-bracket.
+const FROM_ADDRESS =
+  env.SMTP_FROM && env.SMTP_FROM.includes("@")
+    ? env.SMTP_FROM
+    : `"AksesPintar" <noreply@aksespintar.id>`;
+
+// APP_URL untuk tautan di email. Di Netlify tersedia env URL otomatis.
+const APP_URL = (() => {
+  // Env eksplisit selalu prioritas tertinggi
+  if (env.APP_URL && !env.APP_URL.includes("localhost")) return env.APP_URL;
+  // Netlify menyuntikkan URL deploy otomatis
+  if (process.env.URL && !process.env.URL.includes("localhost")) return process.env.URL;
+  if (process.env.DEPLOY_URL && !process.env.DEPLOY_URL.includes("localhost")) return process.env.DEPLOY_URL;
+  // Vercel
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
+  // Railway / Render
+  if (process.env.RAILWAY_STATIC_URL) return `https://${process.env.RAILWAY_STATIC_URL}`;
+  // Fallback dev
+  return env.APP_URL || "http://localhost:5173";
+})();
 
 // ── Lazy transporter ────────────────────────────────────────────────────────
 // Transporter dibuat on-demand (bukan saat module load) agar bisa async:
@@ -31,9 +46,11 @@ async function getTransporter(): Promise<Transporter> {
       port: env.SMTP_PORT,
       secure: env.SMTP_PORT === 465,
       auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 15000,
+      // Gmail App Password butuh STARTTLS di port 587 — jangan reject unauthorized
+      tls: { rejectUnauthorized: false },
+      connectionTimeout: 30_000,
+      greetingTimeout: 30_000,
+      socketTimeout: 30_000,
     });
     return _transporter;
   }
@@ -45,9 +62,10 @@ async function getTransporter(): Promise<Transporter> {
       port: env.SMTP_PORT,
       secure: env.SMTP_PORT === 465,
       auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 15000,
+      tls: { rejectUnauthorized: false },
+      connectionTimeout: 30_000,
+      greetingTimeout: 30_000,
+      socketTimeout: 30_000,
     });
     console.log(`[mailer] Dev: pakai SMTP ${env.SMTP_HOST}:${env.SMTP_PORT}`);
     return _transporter;

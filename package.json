@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "Platform Belajar AksesPintar",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
-    "build": "cd aksespintar-backend && npm ci --include=dev --legacy-peer-deps && npx prisma generate && npm run build && cd ../aksespintar-frontend && npm ci --include=dev --legacy-peer-deps && npm run build"
+    "build": "cd aksespintar-backend && npm ci --include=dev --legacy-peer-deps && npx prisma generate && npm run build && node scripts/build-vercel-function.mjs && cd ../aksespintar-frontend && npm ci --include=dev --legacy-peer-deps && npm run build"
   }
 }
