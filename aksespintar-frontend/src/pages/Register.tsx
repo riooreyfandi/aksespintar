@@ -10,15 +10,31 @@ export function Register() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [emailConfirm, setEmailConfirm] = useState("");
   const [password, setPassword] = useState("");
   const [website, setWebsite] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [emailMismatch, setEmailMismatch] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [registered, setRegistered] = useState(false);
+
+  function handleEmailConfirmBlur() {
+    if (emailConfirm && email !== emailConfirm) {
+      setEmailMismatch(true);
+    } else {
+      setEmailMismatch(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
+
+    if (email !== emailConfirm) {
+      setEmailMismatch(true);
+      return;
+    }
+    setEmailMismatch(false);
     setSubmitting(true);
 
     try {
@@ -54,10 +70,9 @@ export function Register() {
           Buka kotak masuk emailmu dan klik tautan verifikasi untuk mengaktifkan akun.
           Akun wajib diverifikasi sebelum kamu bisa masuk dan membuka materi. Tautan berlaku selama <strong>24 jam</strong>.
         </p>
-
-        <p style={{ fontSize: "0.875rem", color: "var(--color-muted, #6b7280)", marginTop: "1rem" }}>
-          Tidak menerima email verifikasi? Cek folder Spam atau{" "}
-          <Link to="/kirim-ulang-verifikasi">Kirim ulang tautan</Link>
+        <p style={{ fontSize: "0.875rem", color: "var(--muted)", marginTop: "1rem" }}>
+          Tidak menerima email? Cek folder Spam atau{" "}
+          <Link to="/kirim-ulang-verifikasi">kirim ulang tautan</Link>.
         </p>
         <Link to="/masuk" className="btn btn-ghost btn-block" style={{ marginTop: "1rem" }}>
           Ke halaman masuk
@@ -77,7 +92,7 @@ export function Register() {
           <input
             type="text"
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(e) => setName(e.target.value)}
             autoComplete="name"
             minLength={2}
             required
@@ -89,10 +104,28 @@ export function Register() {
           <input
             type="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(e) => { setEmail(e.target.value); setEmailMismatch(false); }}
             autoComplete="email"
             required
           />
+        </label>
+
+        <label>
+          Konfirmasi email
+          <input
+            type="email"
+            value={emailConfirm}
+            onChange={(e) => { setEmailConfirm(e.target.value); setEmailMismatch(false); }}
+            onBlur={handleEmailConfirmBlur}
+            autoComplete="email"
+            required
+            style={emailMismatch ? { borderColor: "var(--danger)" } : undefined}
+          />
+          {emailMismatch && (
+            <span style={{ color: "var(--danger)", fontSize: "0.8rem", fontWeight: 400 }}>
+              Email tidak cocok. Periksa kembali alamat emailmu.
+            </span>
+          )}
         </label>
 
         <label>
@@ -100,7 +133,7 @@ export function Register() {
           <input
             type="password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
             minLength={10}
             required
@@ -110,6 +143,7 @@ export function Register() {
           </span>
         </label>
 
+        {/* Honeypot — tersembunyi dari user biasa, hanya diisi bot */}
         <div className="hp-field" aria-hidden="true">
           <label>
             Website
@@ -119,14 +153,14 @@ export function Register() {
               tabIndex={-1}
               autoComplete="off"
               value={website}
-              onChange={(event) => setWebsite(event.target.value)}
+              onChange={(e) => setWebsite(e.target.value)}
             />
           </label>
         </div>
 
         {error ? <p className="form-error">{error}</p> : null}
 
-        <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+        <button type="submit" className="btn btn-primary btn-block" disabled={submitting || emailMismatch}>
           {submitting ? "Memproses..." : "Daftar"}
         </button>
       </form>
